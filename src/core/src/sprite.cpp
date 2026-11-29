@@ -508,7 +508,7 @@ void Sprite::Update()
             const Math::Vector2 pos = body->GetPosition(); 
             SetPosition((pos.x / scale.x) - body->xOff, (pos.y / scale.y) - body->yOff);
         }
-}
+}  
 
 //------------------------------------------ render sprite / update transformations
 
