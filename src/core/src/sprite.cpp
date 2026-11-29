@@ -438,22 +438,49 @@ void Sprite::ReadSpritesheetData()
 }
 
 
+
 //------------------------------------------ animations
 
 
-void Sprite::SetAnimation(const std::string& key, bool yoyo, int rate, int repeat) { 
-    m_animComplete = false;
+void Sprite::SetAnimation(const std::string& key, bool yoyo, int rate, int repeat, bool reverse) 
+{ 
+    if (key == m_animKey &&  m_currentAnim.reverse == reverse && !m_animFinished)
+        return;
+        
+    const auto anim = anims.find(key.c_str());
+
+    if (anim == anims.end()) 
+        return;
+    
+    m_animKey = key;
+    m_lastAnimKey = key;
     m_currentAnim.key = key;
-    m_currentAnim.rate = rate;
+    m_currentAnim.reverse = reverse;
     m_currentAnim.repeat = repeat;
     m_currentAnim.yoyo = yoyo;
+    m_currentAnim.rate = rate;
+    m_animDirection = reverse ? -1 : 1;
+    m_animTimer = 0.0f;
+    m_animComplete = false;
+    m_animFinished = false;
+
+    m_lastSceneTime = System::Game::GetScene()->animTimer;
+
+    int startFrame = anim->second.first,
+        endFrame = anim->second.second;
+
+    SetFrame(reverse ? endFrame : startFrame);
 }
 		
 
 //------------------------------------------ 
 
+
 void Sprite::StopAnimation() { 
+    m_animTimer = 0.0f;
     m_animComplete = false;
+    m_animFinished = false;
+    m_animKey = "";
     m_currentAnim.key = "";
 }
 
@@ -586,13 +613,13 @@ void Sprite::Render(int shaderID)
 
     //play current animation
 
-    if (m_isSpritesheet && m_currentAnim.key.length())
+    if (m_isSpritesheet && m_animKey.length())
     {
         auto* scene = System::Game::GetScene();
 
         if (!m_animPaused && m_isSpritesheet && active)
         {
-            const auto anim = anims.find(m_currentAnim.key.c_str());
+            const auto anim = anims.find(m_animKey.c_str());
             const float sceneAnimTimer = scene->animTimer;
 
             if (anim == anims.end() || scene->IsPaused()) 
@@ -608,16 +635,16 @@ void Sprite::Render(int shaderID)
             if (rate <= 0.0f)
                 return;
 
-            if (m_currentAnim.key != m_lastAnimKey) 
+            if (m_animKey != m_lastAnimKey) 
             {
-                m_lastAnimKey = m_currentAnim.key;
+                m_lastAnimKey = m_animKey;
                 m_animTimer = 0.0f;
-                m_lastSceneTime = 0.0f;
-                m_animDirection = 1;
+                m_lastSceneTime = sceneAnimTimer;//0.0f;
+                m_animDirection = m_currentAnim.reverse ? -1 : 1;
                 m_animComplete = false;
                 m_animFinished = false;
                 
-                SetFrame(startFrame);
+                SetFrame(m_currentAnim.reverse ? endFrame : startFrame);
 
                 if (frameCount > 1) {
                     int cycleSteps = m_currentAnim.yoyo ? (frameCount - 1) * 2 : frameCount;
@@ -654,42 +681,88 @@ void Sprite::Render(int shaderID)
 
                 if (m_currentAnim.yoyo)
                 {
-                    if (nextFrame > endFrame) {
-                        m_animDirection = -1;
-                        nextFrame = endFrame - 1;
-                    }
-                    else if (m_animDirection == -1 && nextFrame <= startFrame) 
+                    if (m_currentAnim.reverse)
                     {
-                        m_animDirection = 1;
-                        nextFrame = startFrame;
-                        m_animComplete = true;
+                        if (nextFrame < endFrame) {
+                            m_animDirection = 1;
+                            nextFrame = startFrame + 1;
+                        }
+                        else if (m_animDirection == 1 && nextFrame >= endFrame) 
+                        {
+                            m_animDirection = -1;
+                            nextFrame = endFrame;
+                            m_animComplete = true;
 
-                        if (m_currentAnim.repeat > 0)
-                            m_currentAnim.repeat--;
+                            if (m_currentAnim.repeat > 0)
+                                m_currentAnim.repeat--;
 
-                        if (m_currentAnim.repeat == 0) {
-                            m_animFinished = true;
-                            SetFrame(startFrame);
-                            break;
+                            if (m_currentAnim.repeat == 0) {
+                                m_animFinished = true;
+                                SetFrame(endFrame);
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (nextFrame > endFrame) {
+                            m_animDirection = -1;
+                            nextFrame = endFrame - 1;
+                        }
+                        else if (m_animDirection == -1 && nextFrame <= startFrame) 
+                        {
+                            m_animDirection = 1;
+                            nextFrame = startFrame;
+                            m_animComplete = true;
+
+                            if (m_currentAnim.repeat > 0)
+                                m_currentAnim.repeat--;
+
+                            if (m_currentAnim.repeat == 0) {
+                                m_animFinished = true;
+                                SetFrame(startFrame);
+                                break;
+                            }
                         }
                     }
                 }
                 else 
                 {
-                    if (nextFrame > endFrame)
+                    if (m_currentAnim.reverse)
                     {
-                        m_animComplete = true;
+                        if (nextFrame < startFrame)
+                        {
+                            m_animComplete = true;
 
-                        if (m_currentAnim.repeat > 0)
-                            m_currentAnim.repeat--;
+                            if (m_currentAnim.repeat > 0)
+                                m_currentAnim.repeat--;
 
-                        if (m_currentAnim.repeat == 0) {
-                            m_animFinished = true;
-                            SetFrame(endFrame);
-                            break;
+                            if (m_currentAnim.repeat == 0) {
+                                m_animFinished = true;
+                                SetFrame(startFrame);
+                                break;
+                            }
+
+                            nextFrame = endFrame;
                         }
+                    }
+                    else 
+                    {
+                        if (nextFrame > endFrame)
+                        {
+                            m_animComplete = true;
 
-                        nextFrame = startFrame;
+                            if (m_currentAnim.repeat > 0)
+                                m_currentAnim.repeat--;
+
+                            if (m_currentAnim.repeat == 0) {
+                                m_animFinished = true;
+                                SetFrame(endFrame);
+                                break;
+                            }
+
+                            nextFrame = startFrame;
+                        }
                     }
                 }
 

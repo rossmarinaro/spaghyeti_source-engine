@@ -203,7 +203,7 @@ class Sprite : public Entity {
             int start = 0, end = 0, 
                 rate = 2, repeat = -1; 
 
-            bool yoyo = false; 
+            bool yoyo = false, reverse = false; 
         };
 
 		int frames, currentFrame;
@@ -234,7 +234,7 @@ class Sprite : public Entity {
         
         void StopAnimation();
         void PauseAnimation(bool pause);
-		void SetAnimation(const std::string& key, bool yoyo = false, int rate = 2, int repeat = -1);
+		void SetAnimation(const std::string& key, bool yoyo = false, int rate = 2, int repeat = -1, bool reverse = false);
 
 		void SetVelocity(float velX = 0.0f, float velY = 0.0f);
 		void SetVelocityX(float velX);
@@ -274,7 +274,8 @@ class Sprite : public Entity {
              m_animPaused = false,
 			 m_anim_yoyo = false;
 
-        std::string m_lastAnimKey = "";
+        std::string m_animKey = "",
+                    m_lastAnimKey = "";
 
         Contact m_contact;
 
