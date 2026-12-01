@@ -1,6 +1,7 @@
 #pragma once
 
 #include <any>
+#include <functional>
 #include <memory>
 #include <atomic>
 #include "./manager.h"
@@ -204,6 +205,8 @@ class Sprite : public Entity {
                 rate = 2, repeat = -1; 
 
             bool yoyo = false, reverse = false; 
+
+            std::function<void()> callback = nullptr;
         };
 
 		int frames, currentFrame;
@@ -234,7 +237,14 @@ class Sprite : public Entity {
         
         void StopAnimation();
         void PauseAnimation(bool pause);
-		void SetAnimation(const std::string& key, bool yoyo = false, int rate = 2, int repeat = -1, bool reverse = false);
+		void PlayAnimation(
+            const std::string& key, 
+            bool yoyo = false, 
+            int rate = 2, 
+            int repeat = -1, 
+            bool reverse = false, 
+            std::function<void()>&& callback = nullptr
+        );
 
 		void SetVelocity(float velX = 0.0f, float velY = 0.0f);
 		void SetVelocityX(float velX);

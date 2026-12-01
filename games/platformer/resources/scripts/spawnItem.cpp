@@ -22,7 +22,7 @@ SPAWNITEM::SPAWNITEM(std::shared_ptr<Entity> entity):
     const auto sprite = System::Game::GetScene()->GetEntity<Sprite>(ID, true);
 
     if (System::Utils::str_includes(sprite->name, "coin")) {
-        sprite->SetAnimation("spin", false, 8);
+        sprite->PlayAnimation("spin", false, 8);
         sprite->SetData("type", "coin");
     }
 
@@ -131,7 +131,7 @@ void SPAWNITEM::Update()
     if (m_canDestroyBox && sprite && System::Utils::str_includes(sprite->name, "box") && (sprite->GetBodies().size() && playerBehavior->attackBox->IsEnabled()) && sprite->GetBody()->CollidesWith(playerBehavior->attackBox))
     {
         m_canDestroyBox = false;
-        sprite->SetAnimation("break", false, 8);
+        sprite->PlayAnimation("break", false, 8);
 
         Time::DelayedCall(500, [this] { m_boxDestroyed = true; });
     }
@@ -171,7 +171,7 @@ void SPAWNITEM::Update()
                 }
 
                 else if (!playerBehavior->magicEnabled) {
-                    item->SetAnimation("glow", true, 5);
+                    item->PlayAnimation("glow", true, 5);
                     item->SetData("type", "ring");
                 }
 
@@ -189,7 +189,7 @@ void SPAWNITEM::Update()
                 }
 
                 else if (!playerBehavior->magicEnabled) {
-                    item->SetAnimation("glow", true, 5);
+                    item->PlayAnimation("glow", true, 5);
                     item->SetData("type", "ring");
                 }
 
@@ -203,7 +203,7 @@ void SPAWNITEM::Update()
             case 7:
 
                 if (!playerBehavior->magicEnabled) {
-                    item->SetAnimation("glow", true, 5);
+                    item->PlayAnimation("glow", true, 5);
                     item->SetData("type", "ring");
                 }
 

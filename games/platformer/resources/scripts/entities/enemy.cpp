@@ -50,7 +50,7 @@ void entity_behaviors::Enemy::Initialize(std::shared_ptr<Entity> entity)
         health = 1;
         m_damage = 1;
         m_canMoveRight = true;
-        sprite->SetAnimation("flap", false, 14);
+        sprite->PlayAnimation("flap", false, 14);
         hb = Physics::CreateBody(Physics::Body::Type::DYNAMIC, 0, 0, 60, 20, true, 1);
     }
 
@@ -101,27 +101,27 @@ void entity_behaviors::Enemy::Update()
             sprite->SetFlipX(player->position.x > sprite->position.x && Math::distanceBetween(sprite->position.x - player->position.x) >= 10.0f);
 
             if (Math::distanceBetween(sprite->position.x - player->position.x) <= 80.0f) {
-                sprite->SetAnimation("attack", true, 4);
+                sprite->PlayAnimation("attack", true, 4);
                 sprite->SetVelocityX(player->position.x > sprite->position.x ? 120.5f : -120.5f);
             }
 
             else if (Math::distanceBetween(fabs(sprite->position.x - player->position.x)) <= 150.0f) {
-                sprite->SetAnimation("walk", true, 17);
+                sprite->PlayAnimation("walk", true, 17);
                 sprite->SetVelocityX(player->position.x > sprite->position.x ? 80 : -80);
             }
 
             else if (Math::distanceBetween(sprite->position.x - player->position.x) <= 200.0f && Math::distanceBetween(sprite->position.x - player->position.x) >= 30.0f) {
-                sprite->SetAnimation("walk", true, 17);
+                sprite->PlayAnimation("walk", true, 17);
                 sprite->SetVelocityX(player->position.x > sprite->position.x ? 200 : -200);
             }
 
             else {
-                sprite->SetAnimation("idle", false, 3);
+                sprite->PlayAnimation("idle", false, 3);
                 sprite->SetVelocityX(0);
             }
         }
         else if (sprite)
-            sprite->SetAnimation("die", true, 5); 
+            sprite->PlayAnimation("die", true, 5); 
     }
 
     //pitbull
@@ -155,7 +155,7 @@ void entity_behaviors::Enemy::Update()
             {
                 if (Math::distanceBetween(fabs(sprite->position.x - player->position.x)) <= 600.0f)
                 {
-                    sprite->SetAnimation("walk", false, 6);
+                    sprite->PlayAnimation("walk", false, 6);
 
                     if (sprite->position.x > m_startPos + 80 && !m_reverse) {
                         m_canMoveLeft = true;
@@ -278,7 +278,7 @@ void entity_behaviors::Enemy::Update()
 
                 else {
                     poo->SetDepth(10000);
-                    poo->SetAnimation("splat");
+                    poo->PlayAnimation("splat");
                 }
 
                 if (poo && !poo->GetData<bool>("dead") && poo->GetBody()->CollidesWith(player->GetBody())) {
@@ -363,7 +363,7 @@ bool entity_behaviors::Enemy::ListenForDamage()
                         if (System::Utils::str_includes(entity->name, "smoke") && projectile->GetBody()) {
                             
                             if (System::Utils::str_includes(entity->name, "smoke"))
-                                std::static_pointer_cast<Sprite>(entity)->SetAnimation("destroy", true, 8);
+                                std::static_pointer_cast<Sprite>(entity)->PlayAnimation("destroy", true, 8);
 
                             Time::DelayedCall(350, [projectile] { projectile->SetData("dead", true); });
 

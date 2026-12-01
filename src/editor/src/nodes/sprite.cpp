@@ -927,7 +927,7 @@ void SpriteNode::Render(float _positionX, float _positionY, float _rotation, flo
         spriteHandle->SetCull(cull);
 
         if (m_currentAnim.key.length())   
-            spriteHandle->SetAnimation(m_currentAnim.key, m_currentAnim.yoyo, m_currentAnim.rate, m_currentAnim.repeat);
+            spriteHandle->PlayAnimation(m_currentAnim.key, m_currentAnim.yoyo, m_currentAnim.rate, m_currentAnim.repeat);
         else {
             spriteHandle->StopAnimation();
             spriteHandle->SetFrame(currentFrame);

@@ -219,12 +219,12 @@ void PlayerController::Update()
                 projectile->GetBody()->SetTransform(dir ? projectile->position.x -= 15 : projectile->position.x += 15, projectile->position.y);
 
             if (System::Utils::str_includes(entity->name, "star") && (projectile->position.x >= posX + 200) || (projectile->position.x <= posX - 200)) {
-                projectile->SetAnimation("glow", true, 20);
+                projectile->PlayAnimation("glow", true, 20);
                 projectile->SetShader("sprite");
             }
 
             if (System::Utils::str_includes(entity->name, "smoke") && (projectile->position.x >= posX + 200) || (projectile->position.x <= posX - 200)) {
-                projectile->SetAnimation("destroy", true, 12);
+                projectile->PlayAnimation("destroy", true, 12);
                 projectile->alpha -= 0.1f;
             }
 
@@ -294,7 +294,7 @@ void PlayerController::SetState(const State& state, int option)
     if (state == IDLE) {
         m_isJump = false;
         player->SetVelocityX(0); 
-        player->SetAnimation(m_flipX ? "idle-left" : "idle-right", true);
+        player->PlayAnimation(m_flipX ? "idle-left" : "idle-right", true);
     }
 
     //jump
@@ -338,13 +338,13 @@ void PlayerController::SetState(const State& state, int option)
 
         if (option == 1) {       
             player->SetVelocityX(300); 
-            player->SetAnimation("walk-right", true, 10); 
+            player->PlayAnimation("walk-right", true, 10); 
             m_flipX = false;
         }
 
         else {
             player->SetVelocityX(-300); 
-            player->SetAnimation("walk-left", true, 10); 
+            player->PlayAnimation("walk-left", true, 10); 
             m_flipX = true;
         }
     }
@@ -362,20 +362,20 @@ void PlayerController::SetState(const State& state, int option)
             if ((type == "ring" && magicEnabled) || (type == "cigar" && cigarEnabled))
             {
                 if (type == "ring")
-                    player->SetAnimation(m_flipX ? "ring-left" : "ring-right", true, 10);
+                    player->PlayAnimation(m_flipX ? "ring-left" : "ring-right", true, 10);
 
                 if ((type == "ring" && magic > 0) || (type == "cigar" && cigar > 0))
                 {
                     type == "ring" ? magic-- : cigar--;
 
                     if (type == "cigar")
-                        player->SetAnimation(m_flipX ? "cigar-left" : "cigar-right", true, 7);
+                        player->PlayAnimation(m_flipX ? "cigar-left" : "cigar-right", true, 7);
 
                     const auto projectile = System::Game::CreateSprite(texture + ".png", m_flipX ? player->position.x - 40 : player->position.x + 50, player->position.y + 30);
 
                     projectile->SetName(texture);
                     projectile->SetFlipX(m_flipX);
-                    projectile->SetAnimation("fire", false, type == "ring" ? 4 : 12);
+                    projectile->PlayAnimation("fire", false, type == "ring" ? 4 : 12);
                     projectile->SetData("direction", m_flipX);
 
                     if (type == "ring")
@@ -398,12 +398,12 @@ void PlayerController::SetState(const State& state, int option)
                 attackBox->SetEnabled(true);
 
                 if (m_flipX) {
-                    player->SetAnimation(rand() % 5 > 3 ? "attack-left1" : "attack-left2", true, 10);
+                    player->PlayAnimation(rand() % 5 > 3 ? "attack-left1" : "attack-left2", true, 10);
                     attackBox->SetTransform(player->position.x - 10, player->position.y + 45);
                 }
 
                 else {
-                    player->SetAnimation(rand() % 5 > 3 ? "attack-right1" : "attack-right2", true, 10);
+                    player->PlayAnimation(rand() % 5 > 3 ? "attack-right1" : "attack-right2", true, 10);
                     attackBox->SetTransform(player->position.x + 110, player->position.y + 45);
                 }
 

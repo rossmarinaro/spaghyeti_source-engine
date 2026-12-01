@@ -912,7 +912,7 @@ void EventListener::BuildAndRun()
                         const std::string is_yoyo = sn->anim_to_play_on_start.yoyo ? "true" : "false",
                                           repeat = sn->anim_to_play_on_start.repeat <= -1 ? std::to_string(sn->anim_to_play_on_start.repeat) : "-" + std::to_string(sn->anim_to_play_on_start.repeat);
 
-                        command_queue << "   sprite_" + node->ID + "->SetAnimation(\"" + sn->anim_to_play_on_start.key + "\", " + is_yoyo + ", " + std::to_string(sn->anim_to_play_on_start.rate) + ", " + repeat + ");\n";
+                        command_queue << "   sprite_" + node->ID + "->PlayAnimation(\"" + sn->anim_to_play_on_start.key + "\", " + is_yoyo + ", " + std::to_string(sn->anim_to_play_on_start.rate) + ", " + repeat + ");\n";
                     }
 
                     if (sn->lock_in_place) {

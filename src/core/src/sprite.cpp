@@ -442,7 +442,14 @@ void Sprite::ReadSpritesheetData()
 //------------------------------------------ animations
 
 
-void Sprite::SetAnimation(const std::string& key, bool yoyo, int rate, int repeat, bool reverse) 
+void Sprite::PlayAnimation (
+    const std::string& key, 
+    bool yoyo, 
+    int rate, 
+    int repeat, 
+    bool reverse, 
+    std::function<void()>&& callback
+) 
 { 
     if (key == m_animKey &&  m_currentAnim.reverse == reverse && !m_animFinished)
         return;
@@ -454,18 +461,19 @@ void Sprite::SetAnimation(const std::string& key, bool yoyo, int rate, int repea
     
     m_animKey = key;
     m_lastAnimKey = key;
+    m_animTimer = 0.0f;
+    m_animComplete = false;
+    m_animFinished = false;
+    m_lastSceneTime = System::Game::GetScene()->animTimer;
+
     m_currentAnim.key = key;
     m_currentAnim.reverse = reverse;
     m_currentAnim.repeat = repeat;
     m_currentAnim.yoyo = yoyo;
     m_currentAnim.rate = rate;
     m_animDirection = reverse ? -1 : 1;
-    m_animTimer = 0.0f;
-    m_animComplete = false;
-    m_animFinished = false;
-
-    m_lastSceneTime = System::Game::GetScene()->animTimer;
-
+    m_currentAnim.callback = callback;
+    
     int startFrame = anim->second.first,
         endFrame = anim->second.second;
 
@@ -639,7 +647,7 @@ void Sprite::Render(int shaderID)
             {
                 m_lastAnimKey = m_animKey;
                 m_animTimer = 0.0f;
-                m_lastSceneTime = sceneAnimTimer;//0.0f;
+                m_lastSceneTime = sceneAnimTimer;
                 m_animDirection = m_currentAnim.reverse ? -1 : 1;
                 m_animComplete = false;
                 m_animFinished = false;
@@ -654,10 +662,10 @@ void Sprite::Render(int shaderID)
                 else 
                     m_lastSceneTime = sceneAnimTimer;
             }
-
-            if (m_animFinished && m_currentAnim.repeat != -1)
+  
+            if (m_animFinished && m_currentAnim.repeat != -1) 
                 return;
-                
+            
             if (frameCount <= 1) {
                 SetFrame(startFrame);
                 return;
@@ -768,6 +776,11 @@ void Sprite::Render(int shaderID)
 
                 SetFrame(nextFrame);
             }
+
+            //fire animation callback
+
+            if (m_animComplete && m_currentAnim.callback != nullptr) 
+                m_currentAnim.callback();
         }
 
         if (shaderID != -1)
