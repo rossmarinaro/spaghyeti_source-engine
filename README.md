@@ -20,7 +20,7 @@ Scene heirarchy supports sprites, CSV tilemaps (supports flipped tiles), audio, 
 
 Supports native C++ scripting for nodes.
 
-3 rendering layers.
+3 rendering layers. Note: shaders are batch rendered in layers.
 
 Uses Unix tool xxd for byte encoding assets
 

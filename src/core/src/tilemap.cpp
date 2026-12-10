@@ -115,8 +115,9 @@ Scene::Tilemap Scene::CreateTilemapFromJSON(const std::string& key)
 
             //create the tile layer
             
-            std::string texture_key = textureKey;
-
+            const std::string name = layer.contains("name") ? static_cast<std::string>(layer["name"]) : "",
+                              texture_key = textureKey;
+ 
             //if a map exists with the same texture, load a new texture with the tilemap key prepended
 
             // if (std::find_if(tilemaps.begin(), tilemaps.end(), [&texture_key](const auto& map) 
@@ -125,7 +126,7 @@ Scene::Tilemap Scene::CreateTilemapFromJSON(const std::string& key)
             // else 
             //     tilemaps.push_back({ key, texture_key });
 
-            const auto tileLayer = CreateTileLayer(ID, texture_key.c_str(), key.c_str(), map_width, map_height, tile_width, tile_height, depth, index, x, y, scrollFactorX, scrollFactorY);  
+            const auto tileLayer = CreateTileLayer(ID, texture_key.c_str(), key.c_str(), map_width, map_height, tile_width, tile_height, depth, index, x, y, scrollFactorX, scrollFactorY, name);  
             
             layers.emplace_back(tileLayer);
 
@@ -183,12 +184,14 @@ Scene::TilemapLayer Scene::CreateTileLayer(
     float posY,
     float scrollFactorX,
     float scrollFactorY, 
+    const std::string& name,
     const std::string& shaderKey
 )
 {  
     Scene::TilemapLayer layer;
 
     layer.ID = ID;
+    layer.name = name;
     layer.textureKey = texture_key;
     layer.dataKey = data_key;
     layer.dataPath = *Resources::Manager::GetFilePath(data_key);
@@ -287,9 +290,13 @@ Scene::TilemapLayer Scene::CreateTileLayer(
                 tile->SetScrollFactor({ scrollFactorX, scrollFactorY });
                 tile->SetCull(true);
                 tile->SetShader(shaderKey);
+
+                //apply layer data to tilesprite
+
                 tile->SetData(data_key, true);
                 tile->SetData("layer id", layer.ID);
                 tile->SetData("layer key", layer.key);
+                tile->SetData("layer name", layer.name);
 
                 // float texelWidth = 1.0f / mapTexture->Width,
                 // texelHeight = 1.0f / mapTexture->Height;
@@ -368,7 +375,7 @@ std::vector<std::shared_ptr<Sprite>> Scene::GetTileMapSprites(const std::string&
 }
 
 
-//------------------------------------- get layer
+//------------------------------------- get layer by id
 
 
 std::vector<std::shared_ptr<Sprite>> Scene::GetTileLayerSprites(const std::string& mapKey, int layerID) 
@@ -377,6 +384,21 @@ std::vector<std::shared_ptr<Sprite>> Scene::GetTileLayerSprites(const std::strin
     
     for (const auto& tilesprite : GetTileMapSprites(mapKey)) 
         if (tilesprite->GetData<int>("layer id") == layerID) 
+            tilesprites.emplace_back(tilesprite);
+        
+    return tilesprites;
+}
+
+
+//------------------------------------- get layer by name
+
+
+std::vector<std::shared_ptr<Sprite>> Scene::GetTileLayerSprites(const std::string& mapKey, const std::string& layerName) 
+{
+    std::vector<std::shared_ptr<Sprite>> tilesprites;
+    
+    for (const auto& tilesprite : GetTileMapSprites(mapKey)) 
+        if (tilesprite->GetData<std::string>("layer name") == layerName) 
             tilesprites.emplace_back(tilesprite);
         
     return tilesprites;

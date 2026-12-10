@@ -228,7 +228,11 @@ void SpriteNode::Update(std::vector<std::shared_ptr<Node>>& arr)
         if (GUI::Get()->collapseFolders)
             ImGui::SetNextItemOpen(false, ImGuiCond_Always);
 
-        if (ImGui::TreeNodeEx((void*)(intptr_t)0, ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick, (selText + "(Sprite) " + name).c_str()))
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
+        bool open = ImGui::TreeNodeEx((void*)(intptr_t)0, ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick, (selText + "(Sprite) " + name).c_str());
+        ImGui::PopStyleColor();
+
+        if (open)
         {
             if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
                 Editor::Get()->events->selected_nodes = &nodes;

@@ -179,6 +179,7 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
                     { "scroll factor y", layer.scrollFactorY },
                     { "shader", layer.shader },
                     { "depth", layer.depth },
+                    { "name", layer.name },
                     { "key", layer.dataKey },
                     { "path", layer.dataPath },
                     { "texture", layer.textureKey },
@@ -747,6 +748,7 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
 
                     const std::string key = layer.contains("key") ? static_cast<std::string>(layer["key"]) : "", 
                                       path = layer.contains("path") ? static_cast<std::string>(layer["path"]) : "", 
+                                      layerName = layer.contains("name") ? static_cast<std::string>(layer["name"]) : "", 
                                       texture = layer.contains("texture") ? static_cast<std::string>(layer["texture"]) : "",
                                       shader = layer.contains("shader") ? static_cast<std::string>(layer["shader"]) : "";
 
@@ -769,7 +771,13 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                             key.c_str(), 
                             tmn->map_width, tmn->map_height, 
                             tmn->tile_width, tmn->tile_height, 
-                            depth, layerIndex
+                            depth, 
+                            layerIndex,
+                            0.0f,
+                            0.0f,
+                            scrollFactorX,
+                            scrollFactorY,
+                            layerName
                         ); 
 
                         _layer.alpha = alpha;

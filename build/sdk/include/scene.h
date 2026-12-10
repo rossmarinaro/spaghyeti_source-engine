@@ -13,7 +13,7 @@ namespace System {
         public: 
 
             struct TilemapLayer {
-                std::string key, dataKey, dataPath, textureKey, shader;
+                std::string key, dataKey, dataPath, textureKey, shader, name;
                 int ID, depth;
                 float scrollFactorX, scrollFactorY, alpha; 
                 Math::Vector3 tint;
@@ -121,11 +121,13 @@ namespace System {
                 float posY = 0.0f,
                 float scrollFactorX = 1.0f,
                 float scrollFactorY = 1.0f,
+                const std::string& name = "",
                 const std::string& shaderKey = ""
             );            
             
             std::vector<std::shared_ptr<Sprite>> GetTileMapSprites(const std::string& key); 
             std::vector<std::shared_ptr<Sprite>> GetTileLayerSprites(const std::string& mapKey, int layerID); 
+            std::vector<std::shared_ptr<Sprite>> GetTileLayerSprites(const std::string& mapKey, const std::string& layerName);
 
             void RemoveTilemap(const std::string& key);
             void RemoveTileLayer(const std::string& mapKey, int layerID);

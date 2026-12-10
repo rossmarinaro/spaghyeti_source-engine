@@ -107,7 +107,7 @@ Game::Game()
 void Game::Boot()
 {
     if (!&m_context) {
-        LOG("Game: Error - there was a problem initializing context.");
+        LOG("Game: error - there was a problem initializing context.");
         return;
     }
 
@@ -221,7 +221,7 @@ void Game::StartScene(const std::string& key, bool loadMap)
         return;
     }
 
-    LOG("Scene: key not found.");
+    LOG("Scene: cannot start scene - key not found.");
 }
 
 

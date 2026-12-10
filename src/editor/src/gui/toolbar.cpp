@@ -290,7 +290,7 @@ void editor::GUI::ShowSettings()
 
             if (ImGui::Button("apply"))
             {
-                for (const auto& shader : session->shaders) 
+                for (const auto& shader : session->shaders)  
                 {
                     if ((!shader.key.length() || shader.vertex == "none selected" || shader.fragment == "none selected") || 
                         std::adjacent_find(session->shaders.begin(), session->shaders.end(), [](const auto& a, const auto& b) { return a.key == b.key; }) != session->shaders.end())

@@ -171,7 +171,11 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
         if (GUI::Get()->collapseFolders)
             ImGui::SetNextItemOpen(false, ImGuiCond_Always);
 
-        if (ImGui::TreeNode(("(Tilemap) " + name).c_str()))
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.0f, 1.0f, 1.0f));
+        bool open = ImGui::TreeNode(("(Tilemap) " + name).c_str());
+        ImGui::PopStyleColor();
+
+        if (open)
         {
             if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
                 Editor::Get()->events->selected_nodes = &nodes;
@@ -330,11 +334,13 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                         for (int i = 0; i < map.layers.size(); ++i)
                         {
                             ImGui::Separator();
-                        
-                            ImGui::Text("layer: %d", i);
                             
                             ImGui::PushID(i);
-                        
+
+                            const std::string name = map.layers[i].name.length() ? map.layers[i].name : "no name";
+
+                            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.0f, 1.0f), name.c_str());
+
                             if (ImGui::BeginMenu("data file: ")) 
                             {
                                 for (const auto& asset : AssetManager::Get()->loadedAssets)
@@ -346,6 +352,9 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                                     path.erase(std::remove(path.begin(), path.end(), '\"'), path.end());
 
                                     if (System::Utils::str_endsWith(path, ".csv") || System::Utils::str_endsWith(path, ".json")) 
+                                    {
+                                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.0f, 1.0f));
+
                                         if (ImGui::MenuItem(key.c_str())) 
                                         {
                                             if (System::Utils::str_endsWith(path, ".csv")) 
@@ -356,7 +365,7 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                                                 System::Resources::Manager::LoadFile(key, path);
                                                 System::Resources::Manager::LoadTilemapFrames(map.layers[i].textureKey, map_width, map_height, tile_width, tile_height);
                                                 
-                                                map.layers[i] = System::Game::GetScene()->CreateTileLayer(i, map.layers[i].textureKey.c_str(), map.layers[i].dataKey.c_str(), map_width, map_height, tile_width, tile_height, map.layers[i].depth, i, 0.0f, 0.0f, map.layers[i].scrollFactorX, map.layers[i].scrollFactorY);  
+                                                map.layers[i] = System::Game::GetScene()->CreateTileLayer(i, map.layers[i].textureKey.c_str(), map.layers[i].dataKey.c_str(), map_width, map_height, tile_width, tile_height, map.layers[i].depth, i, 0.0f, 0.0f, map.layers[i].scrollFactorX, map.layers[i].scrollFactorY, map.layers[i].name);  
                                             
                                                 SetInitialPosition();
                                             }
@@ -364,7 +373,10 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                                                 InitMapFromJSON(key, path);
                                             
                                             EventListener::UpdateSession();
-                                        }      
+                                        } 
+
+                                        ImGui::PopStyleColor();
+                                    }     
                                 }
                     
                                 ImGui::EndMenu();
@@ -422,13 +434,10 @@ void TilemapNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                                         EventListener::UpdateSession();
                                     }
 
-                                    for (const auto &dir : std::filesystem::recursive_directory_iterator(Editor::projectPath + AssetManager::Get()->shader_dir))
-                                        if (dir.is_directory()) {
-                                            std::string name = dir.path().filename().string();
-                                            if (ImGui::MenuItem(name.c_str())) {
-                                                map.layers[i].shader = name;
-                                                EventListener::UpdateSession();
-                                            }
+                                    for (const auto& shader : Editor::Get()->shaders) 
+                                        if (ImGui::MenuItem(shader.key.c_str())) {
+                                            map.layers[i].shader = shader.key;
+                                            EventListener::UpdateSession();
                                         }
                                 }
 

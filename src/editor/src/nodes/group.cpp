@@ -50,7 +50,11 @@ void GroupNode::Update(std::vector<std::shared_ptr<Node>>& arr)
         if (GUI::Get()->collapseFolders)
             ImGui::SetNextItemOpen(false, ImGuiCond_Always);
 
-        if (ImGui::TreeNode(("(Group) " + name).c_str()))
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+        bool open = ImGui::TreeNode(("(Group) " + name).c_str());
+        ImGui::PopStyleColor();
+
+        if (open)
         {
             if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
                 Editor::Get()->events->selected_nodes = &nodes;

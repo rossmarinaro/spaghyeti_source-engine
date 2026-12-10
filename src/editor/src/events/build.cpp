@@ -1045,7 +1045,9 @@ void EventListener::BuildAndRun()
                             std::to_string(0.0f) + ", " + 
                             std::to_string(0.0f) + ", " + 
                             std::to_string(tl.scrollFactorX) + ", " + 
-                            std::to_string(tl.scrollFactorY) + ");\n";
+                            std::to_string(tl.scrollFactorY) + ", " +
+                            tl.name + ", " +
+                            tl.shader + ");\n";
                         }
 
                         //json file
@@ -1054,13 +1056,15 @@ void EventListener::BuildAndRun()
                         {
                             const std::string tilemap_path = "assets/" + tmn->map.key; 
 
-                            preload_queue << "  System::Resources::Manager::LoadTilemapFromJSON(""\"" + tmn->map.key + """\", ""\"" + tilemap_path + """\");\n";
-                            command_queue << "  CreateTilemapFromJSON(\"" + tmn->map.key + "\");\n";
+                            preload_queue << "    System::Resources::Manager::LoadTilemapFromJSON(""\"" + tmn->map.key + """\", ""\"" + tilemap_path + """\");\n";
+                            command_queue << "    CreateTilemapFromJSON(\"" + tmn->map.key + "\");\n";
                             
                             //update tilesprites per layer
 
                             for (const auto& layer : tmn->map.layers) {
                                 command_queue << "    for (const auto& ts : GetTileLayerSprites(\"" + tmn->map.key + "\", " + std::to_string(layer.ID) + ")) {\n";
+                                if (layer.shader != "sprite")
+                                    command_queue << "       ts->SetShader(\"" + layer.shader + "\");\n"; 
                                 command_queue << "       ts->SetDepth(" + std::to_string(layer.depth) + ");\n"; 
                                 command_queue << "       ts->SetAlpha(" + std::to_string(layer.alpha) + ");\n"; 
                                 command_queue << "       ts->SetScrollFactor({" + std::to_string(layer.scrollFactorX) + ", " + std::to_string(layer.scrollFactorY) + "});\n"; 

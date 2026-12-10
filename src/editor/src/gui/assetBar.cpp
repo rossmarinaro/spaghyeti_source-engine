@@ -17,104 +17,103 @@ void SetFolder(bool isOpen, const std::string& type = "") {
 
 void editor::GUI::displayThumbnail(const std::vector<std::pair<std::string, unsigned int>>& vec) 
 {
-    if (vec.size()) 
+    if (vec.empty()) 
+        return;
+
+    ImGui::BeginGroup();
+
+    const ImVec2 thumbnailSize = ImVec2(70, 70);
+
+    const int stride = 5,
+              totalItems = static_cast<int>(vec.size());
+
+    int columnCount = std::clamp(30, 1, totalItems),
+        maxValidBegin = std::max(0, totalItems - columnCount),
+        currentBegin = _thumbnail_begin;
+
+    bool disableBack = (currentBegin <= 0),
+         disableNext = (currentBegin >= maxValidBegin);
+
+    if (disableBack) 
+        ImGui::BeginDisabled();
+
+    if (ImGui::Button("back")) 
+        currentBegin -= stride;
+
+    if (disableBack) 
+        ImGui::EndDisabled();
+
+    ImGui::SameLine();
+
+    if (disableNext) 
+        ImGui::BeginDisabled();
+
+    if (ImGui::Button("next")) 
+        currentBegin += stride;
+
+    if (disableNext) 
+        ImGui::EndDisabled();
+
+    ImGui::EndGroup();
+
+    _thumbnail_begin = std::clamp(currentBegin, 0, maxValidBegin);
+
+    int itemsToRender = std::min(columnCount, totalItems - _thumbnail_begin);
+    bool isImagesVec = (&vec == &AssetManager::Get()->images);
+    const std::string& currentFolder = AssetManager::Get()->currentFolder;
+
+    ImGui::Columns(5, "image thumbnails", false);
+
+    for (int step = 0; step < itemsToRender; step++) 
     {
-        ImGui::BeginGroup();
+        int i = _thumbnail_begin + step;
 
-        const ImVec2 thumbnailSize = ImVec2(70, 70);
+        if (i < 0 || i >= totalItems) 
+            break;
 
-        int columnCount = 30,
-            stride = 5,
-            currentBegin = _thumbnail_begin,
-            maxValidBegin = vec.size() - columnCount;
+        const std::string& assetName = vec[i].first;
+        const std::string folder = AssetManager::GetFolder(assetName);
+         
+        if (folder.empty() || folder != currentFolder) 
+            continue;
 
-        bool disableBack = (currentBegin <= 0),
-             disableNext = (currentBegin >= maxValidBegin);
-        
-        if (columnCount < 1) 
-            columnCount = 1;
-            
-        if (columnCount > vec.size()) 
-            columnCount = vec.size();
+        const auto tex = Graphics::Texture2D::Get(assetName);
 
-        if (maxValidBegin < 0) 
-            maxValidBegin = 0;
+        if (!tex) 
+            continue;
 
-        if (disableBack) 
-            ImGui::BeginDisabled();
+        unsigned int rawID = static_cast<unsigned int>(tex->ID);
 
-        if (ImGui::Button("back")) 
-            currentBegin -= stride;
-     
-        if (disableBack) 
-            ImGui::EndDisabled();
+        if (rawID == 0 || !glIsTexture(rawID)) 
+            continue;
 
-        ImGui::SameLine();
+        int textureID = isImagesVec ? tex->ID : vec[i].second;
 
-        if (disableNext) 
-            ImGui::BeginDisabled();
+        if (textureID <= 0) 
+            continue;
 
-        if (ImGui::Button("next"))
-            currentBegin += stride;
+        ImGui::PushID(i);
 
-        if (disableNext) 
-            ImGui::EndDisabled();
-
-        ImGui::EndGroup();
-
-        if (currentBegin > maxValidBegin) 
-            currentBegin = maxValidBegin;
-
-        if (currentBegin < 0) currentBegin = 0;
-            _thumbnail_begin = currentBegin;
-
-        int itemsToRender = std::min(columnCount, (static_cast<int>(vec.size()) - _thumbnail_begin));
-
-        //render thumbail buttons
-        
-        ImGui::Columns(5, "image thumbnails", false);
-
-        for (int step = 0; step < itemsToRender; step++) 
-        {
-            int i = _thumbnail_begin + step;
-
-            if (i < 0 || i >= static_cast<int>(vec.size())) 
-                break;
-
-            ImGui::PushID(i);  
-
-            const std::string folder = AssetManager::GetFolder(vec.at(i).first);
-            const auto tex = Graphics::Texture2D::Get(vec.at(i).first);
-
-            if (!folder.length())
-                continue;
-
-            if (tex->Width > 2400 || tex->Height > 2400) 
-               Editor::Log("Warning: image dimensions exceed 2400px. This may impact performance.");
-
-            if (folder == AssetManager::Get()->currentFolder)
-            {
-                int textureID = vec == AssetManager::Get()->images ? tex->ID : vec.at(i).second;
-                
-                if (tex->ID != 0 && tex->ID != -1) 
-                    if (ImGui::ImageButton("##thumbnail_slot_1", (void*)(intptr_t)textureID, thumbnailSize)) { 
-                        AssetManager::Get()->selectedAsset = vec.at(i).first;
-                        Editor::Log("Current asset selected: " + AssetManager::Get()->selectedAsset);
-                    }
-
-                //asset tool tip
-
-                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-                    ImGui::SetTooltip(vec.at(i).first.c_str());
-
-                ImGui::NextColumn();
-            }
-
+        if (tex->Width > 2048 || tex->Height > 2048) {
+            if (ImGui::Button("Large\nImg", thumbnailSize)) 
+                AssetManager::Get()->selectedAsset = assetName;
             ImGui::PopID();
+            continue;
         }
-    
-        ImGui::Columns(1);
+
+        /* if (ImGui::Button(assetName.c_str(), thumbnailSize)) { */if (ImGui::ImageButton("##thumbnail_slot", (void*)(intptr_t)textureID, thumbnailSize)) {
+            AssetManager::Get()->selectedAsset = assetName;
+            Editor::Log("Current asset selected: " + assetName);
+        }
+
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) 
+            ImGui::SetTooltip("%s", assetName.c_str()); 
+
+        ImGui::NextColumn();
+        ImGui::PopID();
     }
+
+    ImGui::Columns(1);
 }
 
 
