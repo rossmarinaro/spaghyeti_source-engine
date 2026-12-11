@@ -1063,7 +1063,7 @@ void EventListener::BuildAndRun()
 
                             for (const auto& layer : tmn->map.layers) {
                                 command_queue << "    for (const auto& ts : GetTileLayerSprites(\"" + tmn->map.key + "\", " + std::to_string(layer.ID) + ")) {\n";
-                                if (layer.shader != "sprite")
+                                if (layer.shader != "sprite") 
                                     command_queue << "       ts->SetShader(\"" + layer.shader + "\");\n"; 
                                 command_queue << "       ts->SetDepth(" + std::to_string(layer.depth) + ");\n"; 
                                 command_queue << "       ts->SetAlpha(" + std::to_string(layer.alpha) + ");\n"; 

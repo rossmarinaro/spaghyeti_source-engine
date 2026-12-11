@@ -614,8 +614,11 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                     if (data["components"]["physics"]["bodies"].size()) 
                         for (const auto& body : data["components"]["physics"]["bodies"]) 
                         {
+                            bool sensor = body.contains("sensor") ? static_cast<bool>(body["sensor"]) : false;
+
                             int physType = body.contains("type") ? static_cast<int>(body["type"]) : Physics::Body::Type::DYNAMIC,
-                                shape = body.contains("shape") ? static_cast<int>(body["shape"]) : Physics::Body::Shape::BOX;
+                                shape = body.contains("shape") ? static_cast<int>(body["shape"]) : Physics::Body::Shape::BOX,
+                                pointer = body.contains("pointer") ? static_cast<int>(body["pointer"]) : 0;
 
                             float x = body.contains("bodyX") ? static_cast<float>(body["bodyX"]) : 0.0f,
                                   y = body.contains("bodyY") ? static_cast<float>(body["bodyY"]) : 0.0f,
@@ -626,9 +629,8 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                                   friction = body.contains("friction") ? static_cast<float>(body["friction"]) : 0.0f,
                                   restitution = body.contains("restitution") ? static_cast<float>(body["restitution"]) : 0.0f;
 
-
                             if (makeNode) {
-                                const auto body = sn->CreateBody(physType, shape, x, y, width, height, radius, restitution, density, friction);
+                                const auto body = sn->CreateBody(physType, shape, x, y, width, height, radius, restitution, density, friction, sensor, pointer);
                                 sn->UpdateBody(body);
                             }
 
@@ -646,6 +648,8 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                                 pb->density = density;
                                 pb->friction = friction;
                                 pb->restitution = restitution;
+                                pb->isSensor = sensor;
+                                pb->pointer = pointer;
 
                                 const std::string physTypeStr = sn->BodyTypeToString(pb->type);
                                 const std::pair b = { physTypeStr, pb };
@@ -777,7 +781,8 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                             0.0f,
                             scrollFactorX,
                             scrollFactorY,
-                            layerName
+                            layerName,
+                            shader
                         ); 
 
                         _layer.alpha = alpha;

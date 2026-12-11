@@ -418,12 +418,12 @@ void SpriteNode::Update(std::vector<std::shared_ptr<Node>>& arr)
                         if (ImGui::Checkbox("is sensor", &body.second->isSensor))
                             EventListener::UpdateSession();
 
-                        if (ImGui::InputInt("int pointer", &body.second->pointer))
+                        if (ImGui::InputInt("int pointer", &body.second->pointer)) {
+                            if (body.second->pointer <= -1)
+                                body.second->pointer = -1; 
                             EventListener::UpdateSession(); 
+                        }
 
-                        if (body.second->pointer <= -1)
-                            body.second->pointer = -1;  
-                        
                         static const char* items[] = { "kinematic", "static", "dynamic" };
 
                         if (ImGui::BeginCombo("body type", body.first.c_str()))
