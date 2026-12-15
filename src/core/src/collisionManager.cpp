@@ -43,9 +43,9 @@ void CollisionManager::ApplyCollision(const std::shared_ptr<Sprite>& sprite, b2V
             
     else if (abs(normal.y) > abs(normal.x)) { 
         if (normal.y > 0)
-            sprite->SetContact(isCollide, Sprite::ContactDirection::BOTTOM); 
-        else if (normal.y < 0)
             sprite->SetContact(isCollide, Sprite::ContactDirection::TOP); 
+        else if (normal.y < 0)
+            sprite->SetContact(isCollide, Sprite::ContactDirection::BOTTOM); 
     }
 }
 

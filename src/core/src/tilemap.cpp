@@ -342,7 +342,7 @@ Scene::TilemapLayer Scene::CreateTileLayer(
             }
         }
 
-    LOG("Tilemap: Initialized layer: " + layer.key + " with texture key: " + (std::string)texture_key + " and data key: " + (std::string)data_key);
+    LOG("Tilemap: Initialized layer: " + layer.name + " (" + layer.key + ") with texture key: " + (std::string)texture_key + " and data key: " + (std::string)data_key);
 
     return layer;
 
