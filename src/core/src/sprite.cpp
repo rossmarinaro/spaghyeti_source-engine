@@ -306,8 +306,9 @@ void Sprite::AddBody(const std::shared_ptr<Physics::Body>& body) {
 
 
 std::shared_ptr<Physics::Body> Sprite::GetBody(int index) { 
-    const auto body = m_bodies.at(index);
-    return body ? body : nullptr; 
+    // const auto body = m_bodies.at(index);
+    // return body ? body : nullptr; 
+    return index < m_bodies.size() ? m_bodies[index] : nullptr;
 }
 
 
