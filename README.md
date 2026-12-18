@@ -24,7 +24,7 @@ Supports native C++ scripting for nodes.
 
 Uses Unix tool xxd for byte encoding assets
 
-Dynamic entity spawning to mitigate large memory usage.
+Optional dynamic entity spawning to mitigate large memory usage.
 
 State management: undo/redo functionality (state snapshot memento pattern saving entire app state as JSON after each action)
 
@@ -39,6 +39,8 @@ Editor created in-scene game objects can be saved as prefabs for repeated use.
 Manual per-Scene asset and shader loading to reduce unnecessary file loads.
 
 Shader platform compatible versions are automatically updated per build type.
+
+Box2d physics (broad phase aabb collisions disabled in editor).
 
 For Emscripten WebGL builds, download the latest SDK release, run emsdk install tot, navigate to emscripten install directory, run emcmdprompt.bat and cd to the "web" directory in this tree. compile with that directory's MakeFile.
 

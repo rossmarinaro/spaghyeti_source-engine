@@ -84,7 +84,7 @@ void SpriteNode::Reset(int component_type)
 //---------------------------------
 
 
-std::shared_ptr<Physics::Body> SpriteNode::CreateBody(
+std::shared_ptr<Physics::Body>& SpriteNode::CreateBody(
     int type,
     int shape, 
     float x, 
@@ -107,7 +107,7 @@ std::shared_ptr<Physics::Body> SpriteNode::CreateBody(
 
     bodies.emplace_back(body);
 
-    return pb;
+    return bodies.back().second;
 }
 
 

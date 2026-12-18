@@ -95,10 +95,8 @@ std::shared_ptr<Sprite> Sprite::Clone()
     System::Game::GetScene()->entities.push_back(clone); 
 
     if (m_bodies.size())
-        for (int i = 0; i < m_bodies.size(); i++) {
-            const std::shared_ptr<Physics::Body>& body = m_bodies[0];
+        for (const auto& body : m_bodies) 
             clone->AddBody(Physics::CreateBody(Physics::Body::Type::DYNAMIC, body->x, body->y, body->width, body->height, body->isSensor, body->pointer, body->density, body->friction, body->restitution, body->xOff, body->yOff));
-        }
             
     return clone;
 }
@@ -521,7 +519,7 @@ void Sprite::Update()
 
 
 void Sprite::Render(int shaderID)
-{  
+{
     if (!alive)
         return;
 

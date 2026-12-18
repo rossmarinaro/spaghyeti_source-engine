@@ -77,15 +77,16 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
             bodies.push_back({
                 { "type", body.second->type },
                 { "shape", body.second->shape },
-                { "body_width", body.second->width },
-                { "body_height", body.second->height },
-                { "bodyX", body.second->x },
-                { "bodyY", body.second->y },
+                { "body_width", std::trunc(body.second->width) },
+                { "body_height", std::trunc(body.second->height) },
+                { "radius", std::trunc(body.second->radius) },
+                { "bodyX", std::trunc(body.second->x) },
+                { "bodyY", std::trunc(body.second->y) },
                 { "pointer", body.second->pointer },
                 { "sensor", body.second->isSensor },
-                { "friction", body.second->friction },
-                { "restitution", body.second->restitution },
-                { "density", body.second->density }
+                { "friction", std::trunc(body.second->friction) },
+                { "restitution", std::trunc(body.second->restitution) },
+                { "density", std::trunc(body.second->density) }
             });
 
         //settings
@@ -111,10 +112,10 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
                 }
             },   
             { "stroke width", sn->strokeWidth },
-            { "positionX", sn->positionX },
-            { "positionY", sn->positionY },
-            { "actual positionX",  sn->spriteHandle ? sn->spriteHandle->position.x : sn->positionX },
-            { "actual positionY",  sn->spriteHandle ? sn->spriteHandle->position.y : sn->positionY },
+            { "positionX", std::trunc(sn->positionX) },
+            { "positionY", std::trunc(sn->positionY) },
+            { "actual positionX",  sn->spriteHandle ? std::trunc(sn->spriteHandle->position.x) : std::trunc(sn->positionX) },
+            { "actual positionY",  sn->spriteHandle ? std::trunc(sn->spriteHandle->position.y) : std::trunc(sn->positionY) },
             { "rotation", sn->spriteHandle ? sn->spriteHandle->rotation : sn->rotation },
             { "scaleX", sn->spriteHandle ? sn->spriteHandle->scale.x : sn->scaleX },
             { "scaleY", sn->spriteHandle ? sn->spriteHandle->scale.y : sn->scaleY },
@@ -201,9 +202,9 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
                 bodies.push_back({ { "body_width", body->width }, { "body_height", body->height }, { "bodyX", body->x }, { "bodyY", body->y } });
 
         data = {
-            { "position x", tmn->positionX },
-            { "position y", tmn->positionY },
-            { "rotation", tmn->rotation },
+            { "position x", std::trunc(tmn->positionX) },
+            { "position y", std::trunc(tmn->positionY) },
+            { "rotation", std::trunc(tmn->rotation) },
             { "scale x", tmn->scaleX },
             { "scale y", tmn->scaleY },
             { "layers", layers },
@@ -244,14 +245,14 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
         data = {
             { "debug graphics", en->show_debug },
             { "fill", en->debug_fill },
-            { "width", en->debugGraphic ? en->debugGraphic->width : en->rectWidth },
-            { "height", en->debugGraphic ? en->debugGraphic->height : en->rectHeight },
+            { "width", en->debugGraphic ? std::trunc(en->debugGraphic->width) : std::trunc(en->rectWidth) },
+            { "height", en->debugGraphic ? std::trunc(en->debugGraphic->height) : std::trunc(en->rectHeight) },
             { "radius", en->radius },
             { "shape", en->currentShape },
-            { "position x", en->positionX },
-            { "position y", en->positionY },
-            { "actual position x", en->debugGraphic ? en->debugGraphic->position.x : en->positionX },
-            { "actual position y", en->debugGraphic ? en->debugGraphic->position.y : en->positionY },
+            { "position x", std::trunc(en->positionX) },
+            { "position y", std::trunc(en->positionY) },
+            { "actual position x", en->debugGraphic ? std::trunc(en->debugGraphic->position.x) : std::trunc(en->positionX) },
+            { "actual position y", en->debugGraphic ? std::trunc(en->debugGraphic->position.y) : std::trunc(en->positionY) },
             { "scale x", en->debugGraphic ? en->debugGraphic->scale.x : en->scaleX },
             { "scale y", en->debugGraphic ? en->debugGraphic->scale.y : en->scaleY },
             { "line weight", en->line_weight },
@@ -375,12 +376,12 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
    
             { "position x", sn->positionX },      
             { "position y", sn->positionY }, 
-            { "actual position x", sn->rectHandle ? sn->rectHandle->position.x : sn->positionX },      
-            { "actual position y", sn->rectHandle ? sn->rectHandle->position.y : sn->positionY }, 
-            { "width", sn->width },      
-            { "height", sn->height },
-            { "spawn width", sn->spawnWidth },      
-            { "spawn height", sn->spawnHeight },
+            { "actual position x", sn->rectHandle ? std::trunc(sn->rectHandle->position.x) : std::trunc(sn->positionX) },      
+            { "actual position y", sn->rectHandle ? std::trunc(sn->rectHandle->position.y) : std::trunc(sn->positionY) }, 
+            { "width", std::trunc(sn->width) },      
+            { "height", std::trunc(sn->height) },
+            { "spawn width", std::trunc(sn->spawnWidth) },      
+            { "spawn height", std::trunc(sn->spawnHeight) },
             { "depth", sn->depth }, 
             { "alpha", sn->alpha },      
             { "loop", sn->loop },
@@ -404,14 +405,14 @@ json Node::WriteData(const std::shared_ptr<Node>& node)
                     { "exist", sn->body.exist },
                     { "is sensor", sn->body.self.isSensor },
                     { "type", sn->body.self.type },
-                    { "xOff", sn->body.self.x },
-                    { "yOff", sn->body.self.y },
-                    { "w", sn->body.self.width },
-                    { "h", sn->body.self.height },
-                    { "radius", sn->body.self.radius },
-                    { "density", sn->body.self.density },
-                    { "friction", sn->body.self.friction },
-                    { "restitution", sn->body.self.restitution }
+                    { "xOff", std::trunc(sn->body.self.x) },
+                    { "yOff", std::trunc(sn->body.self.y) },
+                    { "w", std::trunc(sn->body.self.width) },
+                    { "h", std::trunc(sn->body.self.height) },
+                    { "radius", std::trunc(sn->body.self.radius) },
+                    { "density", std::trunc(sn->body.self.density) },
+                    { "friction", std::trunc(sn->body.self.friction) },
+                    { "restitution", std::trunc(sn->body.self.restitution) }
                 } 
             }
         };
@@ -629,15 +630,15 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                                   friction = body.contains("friction") ? static_cast<float>(body["friction"]) : 0.0f,
                                   restitution = body.contains("restitution") ? static_cast<float>(body["restitution"]) : 0.0f;
 
+                            auto pb = std::make_shared<Physics::Body>();
+
                             if (makeNode) {
-                                const auto body = sn->CreateBody(physType, shape, x, y, width, height, radius, restitution, density, friction, sensor, pointer);
-                                sn->UpdateBody(body);
+                                pb = sn->CreateBody(physType, shape, x, y, width, height, radius, restitution, density, friction, sensor, pointer);
+                                sn->UpdateBody(pb);
                             }
 
                             else 
-                            {
-                                auto pb = std::make_shared<Physics::Body>();
-                                
+                            {                                
                                 pb->x = x; 
                                 pb->y = y;
                                 pb->type = physType;
@@ -655,7 +656,7 @@ std::shared_ptr<Node> Node::ReadData(json& data, bool makeNode, void* scene, std
                                 const std::pair b = { physTypeStr, pb };
 
                                 sn->bodies.emplace_back(b);
-                            }
+                            } 
                         }         
                 }
 

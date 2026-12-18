@@ -271,10 +271,14 @@ b2Body* InitBox2DBody(int physicsType, float x, float y, int pointer)
         LOG("Physics: invalid body type argument, defaulting to static.");
         bodyType = b2_staticBody;
     }
+
+    #if STANDALONE == 0
+        b2d_def.enabled = false;
+    #endif
     
     b2d_def.type = bodyType;
-    b2d_def.userData.pointer = pointer <= -1 ? pointer : _bodyCount;
-    b2d_def.position.Set(x, y); 
+    b2d_def.userData.pointer = pointer <= -1 ? pointer : _bodyCount; //if (x >= 1000.0f)x = 1000.0f; if (y >= 1000.0f)y = 1000.0f;
+    b2d_def.position.Set(x /* / 64.0f */, y/* / 64.0f */); 
 
     b2Body* b2d_body = _world->CreateBody(&b2d_def); 
 
@@ -614,6 +618,7 @@ void Physics::Body::CreateFixture(float radius, bool isSensor, float density, fl
     {
         b2CircleShape polygon;
         b2FixtureDef def = MakeFixtureDef(isSensor, density, friction, restitution);
+        polygon.m_p.Set(0.0f, 0.0f);
         polygon.m_radius = radius;
         def.shape = &polygon;
 

@@ -170,7 +170,7 @@ namespace editor {
             void ApplyAnimation(const std::string& key);
             void UpdateBody(const std::shared_ptr<Physics::Body>& body);
 
-            std::shared_ptr<Physics::Body> CreateBody(
+            std::shared_ptr<Physics::Body>& CreateBody(
                 int type,
                 int shape,
                 float x = 0.0f, 
