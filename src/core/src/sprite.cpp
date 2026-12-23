@@ -360,8 +360,39 @@ void Sprite::SetTexture(const std::string& key)
     m_isSpritesheet = false;
     m_resourceData.clear();
     m_currentAnim = { "", false, 0, 0, 0 };
+
     frames = 0;
     currentFrame = 0;
+}
+
+
+//-----------------------------
+
+
+void Sprite::SetFrame(int frame) 
+{ 
+    currentFrame = frame; 
+
+    if (m_type == TILE) 
+    {
+        const uint32_t columns = Graphics::Texture2D::Get(key)->Width / texture.FrameWidth;
+
+        int atlasCol = currentFrame % columns,
+            atlasRow = currentFrame / columns,
+            pixelX = (atlasCol * texture.FrameWidth),
+            pixelY = (atlasRow * texture.FrameHeight); 
+
+        texture.MinU = pixelX / texture.Width;
+        texture.MinV = pixelY / texture.Height;
+        texture.MaxU = (pixelX + texture.FrameWidth) / texture.Width;
+        texture.MaxV = (pixelY + texture.FrameHeight) / texture.Height;
+    }
+    else {
+        texture.MinU = 0.0f;
+        texture.MinV = 0.0f;
+        texture.MaxU = 1.0f;
+        texture.MaxV = 1.0f;
+    }
 }
 
 
@@ -431,7 +462,6 @@ void Sprite::ReadSpritesheetData()
         return;
     
     m_isSpritesheet = true;
-
 }
 
 
@@ -511,7 +541,7 @@ void Sprite::Update()
             body->GetType() == Physics::Body::Type::KINEMATIC
         ) {
             const Math::Vector2 pos = body->GetPosition(); 
-            SetPosition((pos.x / scale.x) - body->xOff, (pos.y / scale.y) - body->yOff);
+            SetPosition(pos.x - body->xOff, pos.y - body->yOff);
         }
 }  
 

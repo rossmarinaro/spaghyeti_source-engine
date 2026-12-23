@@ -275,10 +275,10 @@ b2Body* InitBox2DBody(int physicsType, float x, float y, int pointer)
     #if STANDALONE == 0
         b2d_def.enabled = false;
     #endif
-    
+
     b2d_def.type = bodyType;
-    b2d_def.userData.pointer = pointer <= -1 ? pointer : _bodyCount; //if (x >= 1000.0f)x = 1000.0f; if (y >= 1000.0f)y = 1000.0f;
-    b2d_def.position.Set(x /* / 64.0f */, y/* / 64.0f */); 
+    b2d_def.userData.pointer = pointer <= -1 ? pointer : _bodyCount;
+    b2d_def.position.Set(x, y); 
 
     b2Body* b2d_body = _world->CreateBody(&b2d_def); 
 
@@ -851,8 +851,10 @@ void Physics::Body::SetFixedRotation(bool isFixedRotation) {
 
 void Physics::Body::SetLinearVelocity(float velocityX, float velocityY) {
     const auto body = _GetBox2DBody(id);
-    if (body)
+    if (body) {
+        body->SetAwake(true);
         body->SetLinearVelocity(b2Vec2(velocityX, velocityY));
+    }
 }
 
 
@@ -861,8 +863,10 @@ void Physics::Body::SetLinearVelocity(float velocityX, float velocityY) {
 
 void Physics::Body::ApplyLinearImpulse(float velocityX, float velocityY) {
     const auto body = _GetBox2DBody(id);
-    if (body)
+    if (body) {
+        body->SetAwake(true);
         body->ApplyLinearImpulse(b2Vec2(velocityX, velocityY), body->GetWorldCenter(), true);
+    }
 }
 
 

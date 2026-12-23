@@ -225,7 +225,7 @@ Scene::TilemapLayer Scene::CreateTileLayer(
 
     //create tilesprites and add to entity queue
 
-    const uint32_t columns = Graphics::Texture2D::Get(texture_key)->Width / tileWidth;
+    //const uint32_t columns = Graphics::Texture2D::Get(texture_key)->Width / tileWidth;
 
     for (int row = 0; row < mapHeight; ++row)
         for (int column = 0; column < mapWidth; ++column) 
@@ -243,10 +243,10 @@ Scene::TilemapLayer Scene::CreateTileLayer(
 
             if (tileType != -1) 
             {
-                int atlasCol = tileType % columns,
-                    atlasRow = tileType / columns,
-                    pixelX = (atlasCol * tileWidth),
-                    pixelY = (atlasRow * tileHeight); 
+                // int atlasCol = tileType % columns,
+                //     atlasRow = tileType / columns,
+                //     pixelX = (atlasCol * tileWidth),
+                //     pixelY = (atlasRow * tileHeight); 
   
                 bool flipX = false, 
                      flipY = false,
@@ -272,18 +272,17 @@ Scene::TilemapLayer Scene::CreateTileLayer(
                     flipX = flags[0] == '1'; 
                     flipY = flags[1] == '1';
                     diag = flags[2] == '1';     
-                    
-                    atlasCol = tileType % columns,
-                    atlasRow = tileType / columns,
-                    pixelX = (atlasCol * tileWidth),
-                    pixelY = (atlasRow * tileHeight); 
                 }
 
                 //create tilesprite entity
 
                 const auto tile = std::make_shared<Sprite>(texture_key, (column * tileWidth) + posX, (row * tileHeight) + posY, false, true);
 
+                tile->texture.FrameWidth = tileWidth;
+                tile->texture.FrameHeight = tileHeight;
+                
                 tile->ReadSpritesheetData();
+
                 tile->SetFrame(tileType);
                 tile->SetName((std::string)data_key);
                 tile->SetDepth(depth); 
@@ -313,10 +312,10 @@ Scene::TilemapLayer Scene::CreateTileLayer(
 
                 //set min and max uvs
 
-                tile->texture.MinU = pixelX / tile->texture.Width;
-                tile->texture.MinV = pixelY / tile->texture.Height;
-                tile->texture.MaxU = (pixelX + tileWidth) / tile->texture.Width;
-                tile->texture.MaxV = (pixelY + tileHeight) / tile->texture.Height;
+                // tile->texture.MinU = pixelX / tile->texture.Width;
+                // tile->texture.MinV = pixelY / tile->texture.Height;
+                // tile->texture.MaxU = (pixelX + tileWidth) / tile->texture.Width;
+                // tile->texture.MaxV = (pixelY + tileHeight) / tile->texture.Height;
 
                 //transform tile
 

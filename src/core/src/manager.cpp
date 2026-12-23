@@ -162,7 +162,7 @@ std::string Manager::LoadTilemapFromJSON(const std::string& key, const std::stri
     LoadFile(key, path); //json data relative to current project
 
     for (const auto& tileset : data["tilesets"])
-{
+    {
         std::string textureRelPath = static_cast<std::string>(tileset["image"]),
                     ext = Utils::GetFileExtension(textureRelPath),
                     textureWithExt = static_cast<std::string>(tileset["name"]) + ext;
@@ -194,7 +194,7 @@ void Manager::LoadTilemapFrames(
     const auto mapTexture = Graphics::Texture2D::Get(textureKey); 
     const uint32_t tilesPerRow = mapTexture->Width / tile_width;
 
-    std::vector<std::array<unsigned int, 6>> offset;
+    std::vector<std::array<unsigned int, 6>> offsets;
 
     unsigned int w = 0,  
                  h = 0; 
@@ -208,13 +208,13 @@ void Manager::LoadTilemapFrames(
             }   
 
             if (w < map_width) {
-                std::array<unsigned int, 6> off = { w, h, tile_width, tile_height, 1, 1 };
-                offset.emplace_back(off); 
+                std::array<unsigned int, 6> offset = { w, h, tile_width, tile_height, 1, 1 };
+                offsets.emplace_back(offset); 
                 w++;
             }
         }
 
-    LoadFrames(textureKey, offset); //image texture with frame offsets
+    LoadFrames(textureKey, offsets); //image texture with frame offsets
     LoadAtlas(textureKey, *System::Resources::Manager::GetFilePath(textureKey)); //image texture and its filepath
 }
 

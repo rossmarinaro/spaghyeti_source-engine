@@ -219,7 +219,6 @@ class Sprite : public Entity {
 		inline const Contact& IsContacting() { return m_contact; }
 		inline const bool IsSpritesheet() const { return m_isSpritesheet; } 
 		inline const bool IsAnimComplete() { return m_animComplete; }
-        inline void SetFrame(int frame) { currentFrame = frame; }
 
 		const int GetBodyDataType();
         const bool CheckOverlap(const std::shared_ptr<Sprite>& spriteA, const std::shared_ptr<Sprite>& spriteB);
@@ -233,6 +232,7 @@ class Sprite : public Entity {
         
         void SetContact(bool active, ContactDirection direction = ContactDirection::NONE);
 		void SetTexture(const std::string& key);
+        void SetFrame(int frame);
         void SetStroke(bool isOutlined, const Math::Vector3& color = { 1.0f, 1.0f, 1.0f }, float width = 1.0f);
         
         void StopAnimation();
