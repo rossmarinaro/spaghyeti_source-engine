@@ -863,10 +863,18 @@ void Physics::Body::SetLinearVelocity(float velocityX, float velocityY) {
 
 void Physics::Body::ApplyLinearImpulse(float velocityX, float velocityY) {
     const auto body = _GetBox2DBody(id);
-    if (body) {
-        body->SetAwake(true);
+    if (body) 
         body->ApplyLinearImpulse(b2Vec2(velocityX, velocityY), body->GetWorldCenter(), true);
-    }
+}
+
+
+//----------------------------------
+
+
+void Physics::Body::ApplyTorque(float torque) {
+    const auto body = _GetBox2DBody(id);
+    if (body) 
+        body->ApplyTorque(torque, true);
 }
 
 

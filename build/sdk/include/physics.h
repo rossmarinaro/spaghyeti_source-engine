@@ -34,6 +34,7 @@ class Physics {
             void SetTransform(float x, float y, float angle = 0.0f);
             void SetLinearVelocity(float velocityX, float velocityY); 
             void ApplyLinearImpulse(float velocityX, float velocityY);
+            void ApplyTorque(float torque);
             void SetEnabled(bool enabled);
             void SetSensor(bool sensor);
             void SetType(int type); 
@@ -73,7 +74,6 @@ class Physics {
             Joint() = default;
 
             void SetMotorSpeed(float speed);
-
         };
 
         float gravityX = 0.0f, 
